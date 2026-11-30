@@ -69,7 +69,12 @@ svg{display:block;flex:none}
 .dragging .drop{display:grid}
 
 /* barra schede flottante (iPhone) */
-.tabs{order:3;display:flex;gap:2px;margin:6px auto calc(var(--sb) + 6px);padding:4px;width:min(100% - 48px,340px);border-radius:999px}
+.bot{order:3;display:flex;align-items:center;gap:10px;padding:8px calc(var(--sr) + 14px) calc(var(--sb) + 8px) calc(var(--sl) + 14px)}
+.tabs{flex:1;display:flex;gap:2px;padding:4px;border-radius:999px}
+.circ{flex:none;display:grid;place-items:center;width:62px;height:62px;border:0;border-radius:50%;color:var(--label)}
+.circ[aria-pressed=true]{color:var(--tint)}
+/* iPhone: iOS sfuma il bordo alto delle web app, quindi lì non mettiamo comandi */
+@media(max-width:899px){.bar{display:none}.photo{padding-top:52px}}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;border:0;border-radius:999px;background:none;color:var(--label);font-size:10px;font-weight:600;letter-spacing:.01em}
 .tabs button[aria-pressed=true]{color:var(--tint);background:var(--fill)}
 
@@ -132,7 +137,7 @@ progress::-webkit-progress-bar{background:var(--track)}progress::-webkit-progres
  .bar{grid-column:1/-1;padding:10px 16px;border-bottom:.5px solid var(--sep);background:light-dark(rgba(246,246,246,.96),rgba(30,30,32,.96))}
  .tb .lbl{display:inline}
  .photo{grid-column:1;grid-row:2;padding:20px 24px 10px}
- .tabs{display:none}
+ .bot{display:none}
  .dock{display:contents}
  .pane{display:block}
  .films{grid-column:1;grid-row:3;padding:4px 8px 14px}
@@ -171,11 +176,15 @@ progress::-webkit-progress-bar{background:var(--track)}progress::-webkit-progres
     <div class="drop">Rilascia qui la foto</div>
   </section>
 
-  <nav class="tabs glass" id="tabs" aria-label="Strumenti">
+  <div class="bot">
+    <button class="circ glass" id="openM" type="button" aria-label="Apri foto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 2.5-2.5L20 18"/></svg></button>
+    <nav class="tabs glass" id="tabs" aria-label="Strumenti">
     <button type="button" data-t="films" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Pellicole</button>
     <button type="button" data-t="adjust" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>Regola</button>
     <button type="button" data-t="export" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 11H6.5A2.5 2.5 0 0 0 4 13.5v4A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-4A2.5 2.5 0 0 0 17.5 11H16"/></svg>Esporta</button>
   </nav>
+    <button class="circ glass" id="cmpM" type="button" aria-pressed="false" aria-label="Confronta prima e dopo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M12 3v18"/><path d="M12 4.5h5.5a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H12z" fill="currentColor" opacity=".35" stroke="none"/></svg></button>
+  </div>
 
   <div class="dock" id="dock">
     <section class="pane films on" data-p="films">
@@ -381,7 +390,7 @@ async function openFile(f){
     $('info').textContent=f.name+' · '+(w*h/1e6).toFixed(1)+' MP · tieni premuto per l’originale';
   }catch(e){$('info').textContent='Formato non supportato: usa JPEG, PNG o HEIC (i RAW .ARW vanno convertiti).'}
 }
-$('openBtn').addEventListener('click',()=>$('file').click());
+$('openBtn').addEventListener('click',()=>$('file').click());$('openM').addEventListener('click',()=>$('file').click());$('cmpM').addEventListener('click',()=>$('cmpBtn').click());
 $('file').addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value=''});
 ['dragenter','dragover'].forEach(t=>view.addEventListener(t,e=>{e.preventDefault();view.classList.add('dragging')}));
 ['dragleave','drop'].forEach(t=>view.addEventListener(t,e=>{e.preventDefault();view.classList.remove('dragging')}));
@@ -436,7 +445,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* prima/dopo: tieni premuto = originale; pulsante = confronto a tendina */
 const setSplit=p=>wrap.style.setProperty('--split',Math.max(0,Math.min(100,p))+'%');
 let cmp=false,drag=false;
-$('cmpBtn').addEventListener('click',()=>{cmp=!cmp;$('cmpBtn').setAttribute('aria-pressed',cmp);wrap.classList.toggle('cmp',cmp);setSplit(cmp?50:0)});
+$('cmpBtn').addEventListener('click',()=>{cmp=!cmp;$('cmpBtn').setAttribute('aria-pressed',cmp);$('cmpM').setAttribute('aria-pressed',cmp);wrap.classList.toggle('cmp',cmp);setSplit(cmp?50:0)});
 const mv=e=>{if(!drag||!cmp)return;const r=wrap.getBoundingClientRect();setSplit((e.clientX-r.left)/r.width*100)};
 const peek=on=>{wrap.classList.toggle('peek',on);setSplit(on?100:0)};
 wrap.addEventListener('pointerdown',e=>{drag=true;wrap.setPointerCapture(e.pointerId);if(cmp)mv(e);else peek(true)});
