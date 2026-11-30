@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Camera oscura">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -46,7 +46,9 @@ svg{display:block;flex:none}
 .bar h1{margin:0;font-size:17px;font-weight:600;white-space:nowrap}
 .bar .r{display:flex;justify-content:flex-end;gap:10px}
 .tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;padding:0 11px;border:0;border-radius:22px;background:none;color:var(--label);font-size:17px;font-weight:500;white-space:nowrap}
-.tb.pri{padding:0 18px;background:var(--tint);color:#fff;font-weight:600;box-shadow:0 6px 18px color-mix(in srgb,var(--tint) 35%,transparent)}
+.tb.pri{padding:0 18px;background:var(--tint);color:#fff;font-weight:600}
+/* in alto niente vetro sfocato: pulsanti pieni e nitidi */
+.bar .glass::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(#e9e9ee,#2c2c2e);box-shadow:none}
 .tb[aria-pressed=true]{color:var(--tint)}
 .tb[aria-pressed=true]::before{background:light-dark(rgba(0,122,255,.14),rgba(10,132,255,.28))}
 .tb:disabled{opacity:.45}
